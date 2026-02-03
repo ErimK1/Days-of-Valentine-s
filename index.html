@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Özel Erişim</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #8b0000;
+            background-image: radial-gradient(#ff4d4d 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 350px;
+            border: 2px solid #ff4d4d;
+            text-align: center;
+            z-index: 2;
+            transition: opacity .35s ease;
+        }
+
+        .login-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h2 {
+            color: #d32f2f;
+            margin: 0 0 20px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            color: #b71c1c;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffcdd2;
+            border-radius: 10px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        input[type="password"]:focus {
+            border-color: #d32f2f;
+        }
+
+        button {
+            margin-top: 14px;
+            width: 100%;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 25px;
+            background: #d32f2f;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        #message {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #d32f2f;
+            min-height: 18px;
+        }
+
+        /* Animasyon sahnesi */
+        .animation-scene {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+        }
+
+        .animation-scene.active {
+            display: flex;
+        }
+
+        .stage {
+            position: relative;
+            width: min(900px, 92vw);
+            height: min(420px, 60vh);
+        }
+
+        .pair {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+        }
+
+        .person {
+            position: relative;
+            font-size: 84px;
+            line-height: 1;
+            user-select: none;
+        }
+
+        /* Anchor noktaları: kalbin çıkış/varış koordinatları */
+        .anchor {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            background: transparent;
+            top: 55%;
+            /* gerekirse ince ayar */
+        }
+
+        .man .anchor {
+            right: 6px;
+        }
+
+        /* erkeğin sağ tarafı */
+        .woman .anchor {
+            left: 6px;
+        }
+
+        /* kadının sol tarafı */
+
+        /* Kalplerin ekleneceği katman */
+        .hearts-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        .heart {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform: translate(0px, 0px) scale(1);
+            font-size: 44px;
+            line-height: 1;
+            opacity: 1;
+            will-change: transform, opacity;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+        }
+
+        .success-message {
+            position: absolute;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            color: #fff;
+            font-weight: 800;
+            font-size: 26px;
+            text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            transition: opacity .35s ease;
+        }
+
+        .success-message.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container" id="loginContainer">
+        <h2>Özel Erişim</h2>
+        <form id="passwordForm">
+            <label for="password">Şifrenizi Girin</label>
+            <input type="password" id="password" placeholder="••••••••" required />
+            <button type="submit">Giriş Yap</button>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <div class="animation-scene" id="animationScene" aria-hidden="true">
+        <div class="stage" id="stage">
+            <div class="pair">
+                <div class="person man" id="man">
+                    🧔
+                    <span class="anchor" id="manAnchor" aria-hidden="true"></span>
+                </div>
+
+                <div class="person woman" id="woman">
+                    👩
+                    <span class="anchor" id="womanAnchor" aria-hidden="true"></span>
+                </div>
+            </div>
+
+            <div class="hearts-layer" id="heartsLayer"></div>
+            <div class="success-message" id="successMessage">Giriş başarılı</div>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_PASSWORD = "19012026";
+
+        function getAnchorCenterRelativeToStage(anchorEl, stageEl) {
+            const a = anchorEl.getBoundingClientRect();
+            const s = stageEl.getBoundingClientRect();
+            const x = (a.left + a.width / 2) - s.left;
+            const y = (a.top + a.height / 2) - s.top;
+            return { x, y };
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function sendHearts({
+            count = 6,
+            gapMs = 260,
+            durationMs = 900,
+            arcLiftPx = 70
+        } = {}) {
+            const stage = document.getElementById("stage");
+            const heartsLayer = document.getElementById("heartsLayer");
+            const manAnchor = document.getElementById("manAnchor");
+            const womanAnchor = document.getElementById("womanAnchor");
+
+            for (let i = 0; i < count; i++) {
+                // Her kalp başlamadan hemen önce ölç: pozisyonlar kesin eşleşsin
+                const start = getAnchorCenterRelativeToStage(manAnchor, stage);
+                const end = getAnchorCenterRelativeToStage(womanAnchor, stage);
+
+                const heart = document.createElement("div");
+                heart.className = "heart";
+                heart.textContent = "❤️";
+                heartsLayer.appendChild(heart);
+
+                // Basit bir yay efekti için orta noktayı yukarı kaldırıyoruz
+                const midX = (start.x + end.x) / 2;
+                const midY = (start.y + end.y) / 2 - arcLiftPx;
+
+                const anim = heart.animate(
+                    [
+                        { transform: `translate(${start.x}px, ${start.y}px) scale(0.85)`, opacity: 1 },
+                        { transform: `translate(${midX}px, ${midY}px) scale(1.15)`, opacity: 1 },
+                        { transform: `translate(${end.x}px, ${end.y}px) scale(1.00)`, opacity: 1 }
+                    ],
+                    { duration: durationMs, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }
+                );
+
+                // Kadınla aynı pozisyona geldiği anda sil
+                await anim.finished;
+                heart.remove();
+
+                await sleep(gapMs);
+            }
+        }
+
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const pass = document.getElementById('password').value;
+            const message = document.getElementById('message');
+            const loginContainer = document.getElementById('loginContainer');
+            const animationScene = document.getElementById('animationScene');
+            const successMessage = document.getElementById('successMessage');
+
+            if (pass !== CORRECT_PASSWORD) {
+                message.style.color = "#d32f2f";
+                message.textContent = "Hatalı şifre, lütfen tekrar deneyin.";
+                return;
+            }
+
+            message.style.color = "green";
+            message.textContent = "Giriş başarılı.";
+
+            loginContainer.classList.add('hidden');
+            animationScene.classList.add('active');
+            successMessage.classList.remove('show');
+
+            // Kalpleri gönder (birkaç kez)
+            await sendHearts({ count: 6, gapMs: 220, durationMs: 850, arcLiftPx: 80 });
+
+            successMessage.classList.add('show');
+
+            // İstersen burada yönlendirme yapabilirsin:
+            setTimeout(() => window.location.href = "cicek.html", 800);
+        });
+    </script>
+</body>
+
+</html>

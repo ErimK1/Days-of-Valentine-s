@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sevgililer Günü Çiçeği</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c94b7d 50%, #ff1744 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 30px;
+            color: rgba(255, 255, 255, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        body::after {
+            content: '♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥';
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 30px;
+            color: rgba(255, 255, 255, 0.3);
+            animation: pulse 2s infinite 1s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        .hearts-background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.4);
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            width: 600px;
+            height: 700px;
+            z-index: 10;
+        }
+
+        .stem {
+            position: absolute;
+            width: 12px;
+            height: 400px;
+            background: linear-gradient(to bottom, #4caf50 0%, #2e7d32 100%);
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+        }
+
+        .stem::before {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            border-radius: 0 50% 50% 0;
+            top: 80px;
+            left: 12px;
+            transform: rotate(-20deg);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .stem::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            border-radius: 50% 0 0 50%;
+            top: 140px;
+            right: 12px;
+            transform: rotate(20deg);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .flower {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .center {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #ffeb3b 0%, #ffc107 100%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.8);
+            z-index: 5;
+            border: 3px solid #ff6b9d;
+        }
+
+        .petal {
+            position: absolute;
+            width: 100px;
+            height: 140px;
+            background: linear-gradient(135deg, #ff1744 0%, #ff6b9d 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            top: 50%;
+            left: 50%;
+            transform-origin: 50% 70%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .petal:hover {
+            box-shadow: 0 6px 25px rgba(255, 23, 68, 0.6);
+            z-index: 100;
+        }
+
+        .petal.picked {
+            animation: pickPetal 1s forwards;
+            z-index: 1000;
+        }
+
+        @keyframes pickPetal {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.8) translateY(-80px);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .message-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            text-align: center;
+            z-index: 2000;
+            transition: transform 0.3s ease;
+            border: 3px solid #ff1744;
+        }
+
+        .message-display.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .message-display h2 {
+            color: #ff1744;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .message-display p {
+            color: #333;
+            font-size: 18px;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .message-display button {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: #ff1744;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .message-display button:hover {
+            background: #c94b7d;
+        }
+
+        .title {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            z-index: 5;
+            text-align: center;
+        }
+
+        /* Tablet için responsive tasarım */
+        @media (max-width: 768px) {
+            body::before,
+            body::after {
+                font-size: 20px;
+            }
+
+            .container {
+                width: 400px;
+                height: 500px;
+            }
+
+            .stem {
+                width: 10px;
+                height: 180px;
+            }
+
+            .stem::before,
+            .stem::after {
+                width: 45px;
+                height: 30px;
+            }
+
+            .flower {
+                top: 30%;
+            }
+
+            .center {
+                width: 70px;
+                height: 70px;
+            }
+
+            .petal {
+                width: 70px;
+                height: 100px;
+                font-size: 8px;
+                padding: 10px;
+            }
+
+            .title {
+                top: 60px;
+                font-size: 22px;
+                padding: 0 20px;
+            }
+
+            .message-display {
+                max-width: 90%;
+                padding: 30px 20px;
+            }
+
+            .message-display h2 {
+                font-size: 20px;
+            }
+
+            .message-display p {
+                font-size: 16px;
+            }
+        }
+
+        /* Telefon için responsive tasarım */
+        @media (max-width: 480px) {
+            body::before,
+            body::after {
+                font-size: 16px;
+                top: 10px;
+                bottom: 10px;
+            }
+
+            .container {
+                width: 280px;
+                height: 380px;
+            }
+
+            .stem {
+                width: 8px;
+                height: 130px;
+            }
+
+            .stem::before,
+            .stem::after {
+                width: 35px;
+                height: 25px;
+                top: 50px;
+            }
+
+            .stem::after {
+                top: 90px;
+            }
+
+            .flower {
+                top: 28%;
+            }
+
+            .center {
+                width: 50px;
+                height: 50px;
+                border: 2px solid #ff6b9d;
+            }
+
+            .petal {
+                width: 50px;
+                height: 70px;
+                font-size: 6px;
+                padding: 8px;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+            }
+
+            @keyframes pickPetal {
+                0% {
+                    transform: scale(1);
+                }
+                50% {
+                    transform: scale(1.5) translateY(-50px);
+                }
+                100% {
+                    transform: scale(1);
+                }
+            }
+
+            .title {
+                top: 40px;
+                font-size: 18px;
+                padding: 0 15px;
+            }
+
+            .message-display {
+                max-width: 90%;
+                padding: 25px 15px;
+            }
+
+            .message-display h2 {
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+
+            .message-display p {
+                font-size: 14px;
+            }
+
+            .message-display button {
+                padding: 8px 20px;
+                font-size: 14px;
+            }
+
+            .heart {
+                font-size: 15px;
+            }
+        }
+
+        /* Çok küçük telefonlar için */
+        @media (max-width: 360px) {
+            .container {
+                width: 240px;
+                height: 320px;
+            }
+
+            .stem {
+                height: 110px;
+            }
+
+            .center {
+                width: 40px;
+                height: 40px;
+            }
+
+            .petal {
+                width: 42px;
+                height: 60px;
+                font-size: 5px;
+                padding: 6px;
+            }
+
+            .title {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-background" id="heartsBackground"></div>
+
+    <div class="title">💕 Sevgililer Günü Özel Çiçeği 💕</div>
+
+    <div class="container">
+        
+        <div class="flower" id="flower">
+            <div class="center"></div>
+        </div>
+    </div>
+
+    <div class="message-display" id="messageDisplay">
+        <h2>💝 Sevgililer Günü Mesajı 💝</h2>
+        <p id="messageText"></p>
+        <button onclick="closeMessage()">Kapat</button>
+    </div>
+    <div class="stem"></div>
+
+    <script>
+        const messages = [
+            "Seninle geçirdiğim her an, hayatımın en güzel anıları arasında.",
+            "Gözlerinde kaybolmak, kalbinde yuva yapmak istiyorum.",
+            "Sen benim için sadece bir sevgili değil, hayatımın anlamısın.",
+            "Seninle olmak, cennetin bir parçasını yaşamak gibi.",
+            "Her gün seni daha çok seviyorum, bu sonsuz bir yolculuk.",
+            "Kalbim sadece senin için atıyor, sen benim her şeyimsin.",
+            "Seninle her gün Sevgililer Günü gibi geçiyor.",
+            "Hayatıma anlam katan, gülümsememi sağlayan tek kişi sensin.",
+            "Seni sevmek, nefes almak kadar doğal ve gerekli.",
+            "Sen benim rüyalarımın gerçeğisin, aşkımın tek sahibi.",
+            "Seninle olmak, dünyanın en şanslı insanı olmak demek.",
+            "Kalbimin anahtarı sadece sende, sonsuza kadar seninle.",
+            "Her bakışında aşkı görüyorum, her dokunuşunda mutluluğu hissediyorum.",
+            "Sen benim hayat arkadaşım, ruh eşim ve en iyi arkadaşımsın.",
+            "Seninle geçen her saniye, bir ömür boyu sürecek anılara dönüşüyor.",
+            "Aşkımız yıldızlar kadar parlak, denizler kadar derin.",
+            "Sen benim için güneşsin, karanlık günlerimi aydınlatıyorsun.",
+            "Seninle olmak, hayatın en güzel hediyesi.",
+            "Kalbim sana ait, ruhumsa seninle huzur buluyor.",
+            "Seni seviyorum, bugün, yarın ve sonsuza kadar."
+        ];
+
+        // Yaprakları oluştur
+        const flower = document.getElementById('flower');
+        const petals = [];
+
+        function createPetals() {
+            // Ekran boyutuna göre mesafe ayarla
+            let distance = 100;
+            if (window.innerWidth <= 480) {
+                distance = 60;
+            } else if (window.innerWidth <= 768) {
+                distance = 80;
+            }
+
+            for (let i = 0; i < 20; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.textContent = messages[i];
+
+                const angle = (360 / 20) * i;
+
+                petal.style.transform = `
+                    translate(-50%, -50%)
+                    rotate(${angle}deg)
+                    translateY(-${distance}px)
+                    rotate(${-angle}deg)
+                `;
+
+                petal.dataset.message = messages[i];
+                petal.dataset.originalTransform = petal.style.transform;
+                petal.addEventListener('click', function() {
+                    pickPetal(this);
+                });
+
+                flower.appendChild(petal);
+                petals.push(petal);
+            }
+        }
+
+        createPetals();
+
+        // Kalp arka planı oluştur
+        const heartsBackground = document.getElementById('heartsBackground');
+        for (let i = 0; i < 30; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '♥';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 15 + 's';
+            heart.style.fontSize = (Math.random() * 30 + 15) + 'px';
+            heartsBackground.appendChild(heart);
+        }
+
+        function pickPetal(petal) {
+            if (petal.classList.contains('picked')) return;
+
+            petal.classList.add('picked');
+
+            setTimeout(() => {
+                showMessage(petal.dataset.message);
+                setTimeout(() => {
+                    petal.classList.remove('picked');
+                }, 300);
+            }, 500);
+        }
+
+        function showMessage(message) {
+            const messageDisplay = document.getElementById('messageDisplay');
+            const messageText = document.getElementById('messageText');
+            messageText.textContent = message;
+            messageDisplay.classList.add('show');
+        }
+
+        function closeMessage() {
+            const messageDisplay = document.getElementById('messageDisplay');
+            messageDisplay.classList.remove('show');
+        }
+    </script>
+</body>
+</html>
